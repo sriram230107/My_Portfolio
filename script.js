@@ -635,7 +635,7 @@
 
         contentCol.appendChild(actions);
 
-        // Hero Social icons (non-mailto platforms) + clean secondary email link near top
+        // Hero Social icons (Instagram, GitHub, LinkedIn, LeetCode — no mailto:)
         const heroSocials = socials.filter((s) => !s.cleanUrl.startsWith("mailto:"));
         if (heroSocials.length) {
             const socialsRow = el("div", "hero-socials");
@@ -652,22 +652,14 @@
             contentCol.appendChild(socialsRow);
         }
 
-        const mailSocial = socials.find((s) => s.cleanUrl.startsWith("mailto:"));
-        const rawTopEmail =
-            (typeof profile.email === "string" && profile.email.trim()) ||
-            (mailSocial ? mailSocial.cleanUrl.replace(/^mailto:/i, "") : "");
-        const topMailto = sanitizeExternalUrl(
-            rawTopEmail ? `mailto:${rawTopEmail}` : "",
-            "profile.email"
-        );
-        if (topMailto && rawTopEmail) {
+        // Non-clickable email display near the top of the Hero section
+        const rawTopEmail = typeof profile.email === "string" ? profile.email.trim() : "";
+        if (rawTopEmail) {
             const emailRow = el("div", "hero-email-row");
-            const emailLink = el("a", "hero-email-link");
-            emailLink.href = topMailto;
-            emailLink.setAttribute("aria-label", `Email ${rawTopEmail}`);
-            emailLink.appendChild(createIcon("mail"));
-            emailLink.appendChild(el("span", "", rawTopEmail));
-            emailRow.appendChild(emailLink);
+            const emailText = el("span", "hero-email-text");
+            emailText.appendChild(createIcon("mail"));
+            emailText.appendChild(el("span", "", rawTopEmail));
+            emailRow.appendChild(emailText);
             contentCol.appendChild(emailRow);
         }
 
@@ -1799,7 +1791,8 @@
         const section = document.getElementById("contact");
         if (!section) return false;
 
-        if (!isSectionEnabled("contact", data)) {
+        const socials = getValidSocialLinks(data).filter((s) => !s.cleanUrl.startsWith("mailto:"));
+        if (!isSectionEnabled("contact", data) || !socials.length) {
             section.hidden = true;
             return false;
         }
@@ -1807,13 +1800,6 @@
         section.textContent = "";
 
         const contactCfg = data.contact || {};
-        const socials = getValidSocialLinks(data);
-        const profileEmail =
-            data.profile && typeof data.profile.email === "string" ? data.profile.email.trim() : "";
-
-        // Also check Email entry inside socialLinks if profile.email wasn't explicitly set
-        const emailEntry = socials.find((s) => s.cleanUrl.startsWith("mailto:"));
-        const resolvedEmail = profileEmail || (emailEntry ? emailEntry.cleanUrl.replace(/^mailto:/i, "") : "");
 
         const container = el("div", "container");
         container.appendChild(
@@ -1826,127 +1812,42 @@
             )
         );
 
-        const grid = el("div", "contact-grid");
-
-        // Left panel: Social & coding profile cards
+        const shell = el("div", "contact-shell");
         const infoPanel = el("div", "contact-panel");
         infoPanel.appendChild(el("h3", "", contactCfg.connectHeading || "Let's Connect"));
         if (contactCfg.connectDescription) {
             infoPanel.appendChild(el("p", "contact-panel-desc", contactCfg.connectDescription));
         }
 
-        if (socials.length) {
-            const list = el("div", "social-cards-list");
-            socials.forEach((soc) => {
-                const a = el("a", "social-card-link");
-                a.href = soc.cleanUrl;
-                if (!soc.cleanUrl.startsWith("mailto:")) {
-                    a.target = "_blank";
-                    a.rel = "noopener noreferrer";
-                }
+        const list = el("div", "social-cards-list");
+        socials.forEach((soc) => {
+            const a = el("a", "social-card-link");
+            a.href = soc.cleanUrl;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.setAttribute("aria-label", `${soc.platform} profile`);
 
-                const iconBox = el("div", "social-card-icon");
-                iconBox.appendChild(createIcon(soc.icon || soc.platform.toLowerCase()));
-                a.appendChild(iconBox);
+            const iconBox = el("div", "social-card-icon");
+            iconBox.appendChild(createIcon(soc.icon || soc.platform.toLowerCase()));
+            a.appendChild(iconBox);
 
-                const meta = el("div", "social-card-meta");
-                const titleRow = el("div", "social-card-title");
-                titleRow.appendChild(el("span", "", soc.platform));
-                if (soc.handle) titleRow.appendChild(el("span", "social-card-handle", soc.handle));
-                meta.appendChild(titleRow);
-                if (soc.description) meta.appendChild(el("div", "social-card-desc", soc.description));
-                a.appendChild(meta);
+            const meta = el("div", "social-card-meta");
+            const titleRow = el("div", "social-card-title");
+            titleRow.appendChild(el("span", "", soc.platform));
+            if (soc.handle) titleRow.appendChild(el("span", "social-card-handle", soc.handle));
+            meta.appendChild(titleRow);
+            if (soc.description) meta.appendChild(el("div", "social-card-desc", soc.description));
+            a.appendChild(meta);
 
-                const arrow = el("span", "social-card-arrow");
-                arrow.appendChild(createIcon(soc.cleanUrl.startsWith("mailto:") ? "arrow-right" : "external-link"));
-                a.appendChild(arrow);
+            const arrow = el("span", "social-card-arrow");
+            arrow.appendChild(createIcon("external-link"));
+            a.appendChild(arrow);
 
-                list.appendChild(a);
-            });
-            infoPanel.appendChild(list);
-        }
-        grid.appendChild(infoPanel);
-
-        // Right panel: Clean minimal direct contact presentation (Instagram primary, Email secondary)
-        const directPanel = el("div", "contact-panel contact-direct-panel");
-        directPanel.appendChild(el("h3", "", contactCfg.directHeading || "Let's Connect"));
-        directPanel.appendChild(
-            el(
-                "p",
-                "contact-panel-desc",
-                contactCfg.directDescription ||
-                    "Feel free to message me on Instagram for a quick conversation, or reach out via email."
-            )
-        );
-
-        const instagramEntry = socials.find(
-            (s) => s.platform && s.platform.toLowerCase() === "instagram"
-        );
-        const directActions = el("div", "contact-direct-actions");
-
-        if (instagramEntry) {
-            const igBtn = el("a", "btn btn-primary");
-            igBtn.href = instagramEntry.cleanUrl;
-            igBtn.target = "_blank";
-            igBtn.rel = "noopener noreferrer";
-            igBtn.setAttribute("aria-label", "Instagram profile");
-            igBtn.appendChild(createIcon("instagram"));
-            igBtn.appendChild(el("span", "", contactCfg.primaryInstagramLabel || "Connect on Instagram"));
-            directActions.appendChild(igBtn);
-        }
-
-        if (resolvedEmail) {
-            const copyBtn = el("button", "btn btn-secondary");
-            copyBtn.type = "button";
-            copyBtn.appendChild(createIcon("copy"));
-            const copyDefaultText = contactCfg.copyEmailLabel || "Copy Email";
-            const copyDoneText = contactCfg.copiedEmailLabel || "Copied!";
-            const copyLabel = el("span", "", copyDefaultText);
-            copyBtn.appendChild(copyLabel);
-
-            copyBtn.addEventListener("click", () => {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(resolvedEmail).then(() => {
-                        copyLabel.textContent = copyDoneText;
-                        window.setTimeout(() => {
-                            copyLabel.textContent = copyDefaultText;
-                        }, 2000);
-                    }).catch(() => {});
-                }
-            });
-            directActions.appendChild(copyBtn);
-        }
-
-        if (directActions.children.length) {
-            directPanel.appendChild(directActions);
-        }
-
-        if (resolvedEmail) {
-            const mailUrl = sanitizeExternalUrl(`mailto:${resolvedEmail}`, "contact.email");
-            if (mailUrl) {
-                const emailPill = el("a", "contact-email-pill");
-                emailPill.href = mailUrl;
-                emailPill.setAttribute("aria-label", `Email ${resolvedEmail}`);
-                emailPill.appendChild(createIcon("mail"));
-                emailPill.appendChild(el("span", "", `${contactCfg.secondaryEmailLabel || "Email"}: ${resolvedEmail}`));
-                directPanel.appendChild(emailPill);
-            }
-
-            const note = el("p", "contact-direct-note");
-            note.appendChild(createIcon("info"));
-            note.appendChild(
-                el(
-                    "span",
-                    "",
-                    contactCfg.emailClientNote ||
-                        "Selecting the email link opens your device's configured email application."
-                )
-            );
-            directPanel.appendChild(note);
-        }
-
-        grid.appendChild(directPanel);
-        container.appendChild(grid);
+            list.appendChild(a);
+        });
+        infoPanel.appendChild(list);
+        shell.appendChild(infoPanel);
+        container.appendChild(shell);
         section.appendChild(container);
         return true;
     }
@@ -1971,17 +1872,16 @@
         }
         container.appendChild(left);
 
-        if (socials.length) {
+        const footerSocials = socials.filter((s) => !s.cleanUrl.startsWith("mailto:"));
+        if (footerSocials.length) {
             const right = el("div", "footer-socials");
-            socials.forEach((soc) => {
+            footerSocials.forEach((soc) => {
                 const a = el("a", "footer-social-btn");
                 a.href = soc.cleanUrl;
                 a.setAttribute("aria-label", soc.platform);
                 a.title = soc.platform;
-                if (!soc.cleanUrl.startsWith("mailto:")) {
-                    a.target = "_blank";
-                    a.rel = "noopener noreferrer";
-                }
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
                 a.appendChild(createIcon(soc.icon || soc.platform.toLowerCase()));
                 right.appendChild(a);
             });
@@ -2501,14 +2401,97 @@
             lastMoveAt: 0
         };
 
-        // Soft, independent atmospheric fog clouds (non-repeating organic drift + local deflection)
-        const fogNodes = [
-            { xRatio: 0.18, yRatio: 0.22, rx: 0.36, speedX: 0.11, speedY: 0.08, phase: 0.0, ox: 0, oy: 0, tone: "cyan" },
-            { xRatio: 0.78, yRatio: 0.28, rx: 0.40, speedX: -0.09, speedY: 0.10, phase: 1.7, ox: 0, oy: 0, tone: "blue" },
-            { xRatio: 0.48, yRatio: 0.52, rx: 0.44, speedX: 0.07, speedY: -0.09, phase: 3.1, ox: 0, oy: 0, tone: "indigo" },
-            { xRatio: 0.24, yRatio: 0.78, rx: 0.38, speedX: -0.10, speedY: -0.07, phase: 4.4, ox: 0, oy: 0, tone: "blue" },
-            { xRatio: 0.82, yRatio: 0.76, rx: 0.36, speedX: 0.08, speedY: 0.09, phase: 5.5, ox: 0, oy: 0, tone: "cyan" }
-        ];
+        // Pre-allocated procedural 2D value-noise lookup tables for organic evolving fog
+        const PERM = new Uint8Array(512);
+        const NOISE_VAL = new Float32Array(256);
+        for (let i = 0; i < 256; i += 1) {
+            PERM[i] = i;
+            // Deterministic pseudo-random table (consistent, zero runtime allocations)
+            const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+            NOISE_VAL[i] = s - Math.floor(s);
+        }
+        for (let i = 255; i > 0; i -= 1) {
+            const s = Math.sin(i * 45.164 + 19.37) * 19341.23;
+            const j = Math.floor((s - Math.floor(s)) * (i + 1));
+            const tmp = PERM[i];
+            PERM[i] = PERM[j];
+            PERM[j] = tmp;
+        }
+        for (let i = 0; i < 256; i += 1) {
+            PERM[i + 256] = PERM[i];
+        }
+
+        function sampleNoise2D(x, y) {
+            const xi = Math.floor(x);
+            const yi = Math.floor(y);
+            const xf = x - xi;
+            const yf = y - yi;
+            const u = xf * xf * (3 - 2 * xf);
+            const v = yf * yf * (3 - 2 * yf);
+            const X = xi & 255;
+            const Y = yi & 255;
+            const aa = NOISE_VAL[(PERM[X] + Y) & 255];
+            const ab = NOISE_VAL[(PERM[X] + Y + 1) & 255];
+            const ba = NOISE_VAL[(PERM[(X + 1) & 255] + Y) & 255];
+            const bb = NOISE_VAL[(PERM[(X + 1) & 255] + Y + 1) & 255];
+            const x1 = aa + u * (ba - aa);
+            const x2 = ab + u * (bb - ab);
+            return x1 + v * (x2 - x1);
+        }
+
+        // Shared Eulerian fluid velocity + advected displacement field (24x14 coarse grid)
+        // Guides BOTH the organic fog and suspended particles smoothly along cursor motion
+        const FLOW_W = 24;
+        const FLOW_H = 14;
+        const FLOW_LEN = FLOW_W * FLOW_H;
+        const flowVx = new Float32Array(FLOW_LEN);
+        const flowVy = new Float32Array(FLOW_LEN);
+        const flowVxTmp = new Float32Array(FLOW_LEN);
+        const flowVyTmp = new Float32Array(FLOW_LEN);
+        const dispX = new Float32Array(FLOW_LEN);
+        const dispY = new Float32Array(FLOW_LEN);
+
+        function sampleGrid(grid, u, v) {
+            const gx = Math.max(0, Math.min(FLOW_W - 1.001, u * (FLOW_W - 1)));
+            const gy = Math.max(0, Math.min(FLOW_H - 1.001, v * (FLOW_H - 1)));
+            const x0 = Math.floor(gx);
+            const y0 = Math.floor(gy);
+            const x1 = x0 + 1;
+            const y1 = y0 + 1;
+            const tx = gx - x0;
+            const ty = gy - y0;
+            const r0 = y0 * FLOW_W;
+            const r1 = y1 * FLOW_W;
+            const a = grid[r0 + x0] + tx * (grid[r0 + x1] - grid[r0 + x0]);
+            const b = grid[r1 + x0] + tx * (grid[r1 + x1] - grid[r1 + x0]);
+            return a + ty * (b - a);
+        }
+
+        // Subtle suspended particles integrated with the fog flow field (no heap allocs in loop)
+        const MAX_PARTICLES = 36;
+        const particles = [];
+        for (let i = 0; i < MAX_PARTICLES; i += 1) {
+            const s1 = Math.sin(i * 17.31 + 1.1) * 43758.5453;
+            const s2 = Math.sin(i * 31.73 + 4.7) * 29431.17;
+            const s3 = Math.sin(i * 53.19 + 2.3) * 18432.91;
+            particles.push({
+                u: s1 - Math.floor(s1),
+                v: s2 - Math.floor(s2),
+                vx: 0,
+                vy: 0,
+                radius: 1.2 + (s3 - Math.floor(s3)) * 1.5,
+                baseAlpha: 0.16 + ((i % 5) / 5) * 0.22,
+                phase: i * 0.77,
+                cyanMix: (i % 3) * 0.5
+            });
+        }
+
+        // Lightweight offscreen buffer for smooth upscaled organic fog mist
+        const fogCanvas = document.createElement("canvas");
+        const fogCtx = fogCanvas.getContext ? fogCanvas.getContext("2d") : null;
+        let fogW = 88;
+        let fogH = 50;
+        let fogImageData = null;
 
         const trailPoints = [];
         const MAX_TRAIL_POINTS = 12;
@@ -2523,6 +2506,15 @@
                 wavesCanvas.width = Math.floor(viewW * dpr);
                 wavesCanvas.height = Math.floor(viewH * dpr);
                 wavesCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (fogCtx) {
+                    const aspect = viewW / Math.max(1, viewH);
+                    fogH = viewW < 768 ? 40 : 52;
+                    fogW = Math.max(48, Math.min(110, Math.round(fogH * aspect)));
+                    fogCanvas.width = fogW;
+                    fogCanvas.height = fogH;
+                    fogImageData = fogCtx.createImageData(fogW, fogH);
+                }
             }
             if (trailCanvas && trailCtx) {
                 const allowTrail = !prefersReducedMotion && isFinePointer && viewW >= 1024;
@@ -2537,98 +2529,202 @@
             }
         }
 
-        function drawAmbientWaves(timeSec) {
-            if (!wavesCtx) return;
-            wavesCtx.clearRect(0, 0, viewW, viewH);
-
-            const isLight = document.documentElement.getAttribute("data-theme") === "light";
-            const allowDisplacement = isFinePointer && viewW >= 768 && !prefersReducedMotion;
-
-            // Responsive tracking with prompt direction response & decay (no sticky drag)
+        function updateSharedFlowField(allowFlow) {
             const prevSmoothX = pointer.smoothX;
             const prevSmoothY = pointer.smoothY;
-            pointer.smoothX += (pointer.x - pointer.smoothX) * 0.32;
-            pointer.smoothY += (pointer.y - pointer.smoothY) * 0.32;
+            pointer.smoothX += (pointer.x - pointer.smoothX) * 0.36;
+            pointer.smoothY += (pointer.y - pointer.smoothY) * 0.36;
 
             const sinceMove = performance.now() - pointer.lastMoveAt;
-            if (pointer.active && sinceMove < 120) {
+            if (allowFlow && pointer.active && sinceMove < 95) {
                 pointer.vx = pointer.smoothX - prevSmoothX;
                 pointer.vy = pointer.smoothY - prevSmoothY;
             } else {
-                pointer.vx *= 0.82;
-                pointer.vy *= 0.82;
+                pointer.vx *= 0.80;
+                pointer.vy *= 0.80;
             }
 
-            const palette = isLight
-                ? {
-                      cyan: { rgb: "14, 165, 233", a1: 0.068, a2: 0.024 },
-                      blue: { rgb: "37, 99, 235", a1: 0.058, a2: 0.020 },
-                      indigo: { rgb: "79, 70, 229", a1: 0.045, a2: 0.015 }
-                  }
-                : {
-                      cyan: { rgb: "56, 189, 248", a1: 0.125, a2: 0.045 },
-                      blue: { rgb: "59, 130, 246", a1: 0.115, a2: 0.040 },
-                      indigo: { rgb: "99, 102, 241", a1: 0.095, a2: 0.032 }
-                  };
+            const speed = Math.hypot(pointer.vx, pointer.vy);
+            if (allowFlow && speed > 0.25) {
+                const pu = pointer.smoothX / Math.max(1, viewW);
+                const pv = pointer.smoothY / Math.max(1, viewH);
+                const dirX = pointer.vx / speed;
+                const dirY = pointer.vy / speed;
+                const injectMag = Math.min(0.024, speed * 0.00085);
+                const radiusSq = 0.048; // Normalized radius squared (~0.22 of screen)
 
-            wavesCtx.save();
-            wavesCtx.globalCompositeOperation = isLight ? "source-over" : "lighter";
+                for (let fy = 0; fy < FLOW_H; fy += 1) {
+                    const gv = fy / (FLOW_H - 1);
+                    const dv = gv - pv;
+                    const row = fy * FLOW_W;
+                    for (let fx = 0; fx < FLOW_W; fx += 1) {
+                        const gu = fx / (FLOW_W - 1);
+                        const du = gu - pu;
+                        const dSq = du * du + dv * dv;
+                        if (dSq < radiusSq) {
+                            const w = 1 - dSq / radiusSq;
+                            const smoothW = w * w;
+                            // Fluid guidance: forward carry along cursor direction + gentle lateral parting around flanks (zero explosion/radial push)
+                            const ahead = du * dirX + dv * dirY;
+                            const flank = du * -dirY + dv * dirX;
+                            const partFactor = ahead > 0 ? smoothW * 0.48 : 0;
+                            const steerX = dirX * smoothW - dirY * flank * partFactor * 2.2;
+                            const steerY = dirY * smoothW + dirX * flank * partFactor * 2.2;
 
-            const baseRadius = Math.max(viewW, viewH);
-            const influenceRadius = 320;
-
-            fogNodes.forEach((node) => {
-                // Organic multi-frequency drift so clouds never look repetitive
-                const driftX = Math.sin(timeSec * node.speedX + node.phase) * (viewW * 0.09) +
-                    Math.cos(timeSec * node.speedX * 0.55 + node.phase * 1.3) * (viewW * 0.04);
-                const driftY = Math.cos(timeSec * node.speedY + node.phase * 0.8) * (viewH * 0.09) +
-                    Math.sin(timeSec * node.speedY * 0.65 + node.phase) * (viewH * 0.04);
-
-                const baseX = viewW * node.xRatio + driftX;
-                const baseY = viewH * node.yRatio + driftY;
-
-                if (allowDisplacement) {
-                    const dx = baseX - pointer.smoothX;
-                    const dy = baseY - pointer.smoothY;
-                    const dist = Math.hypot(dx, dy);
-
-                    if (pointer.active && sinceMove < 140 && dist < influenceRadius && dist > 1) {
-                        const falloff = 1 - dist / influenceRadius;
-                        const smoothFalloff = falloff * falloff;
-                        const pushStrength = Math.min(18, Math.hypot(pointer.vx, pointer.vy) * 0.9 + 4) * smoothFalloff;
-                        const targetOx = (dx / dist) * pushStrength + pointer.vx * smoothFalloff * 0.85;
-                        const targetOy = (dy / dist) * pushStrength + pointer.vy * smoothFalloff * 0.85;
-                        node.ox += (targetOx - node.ox) * 0.24;
-                        node.oy += (targetOy - node.oy) * 0.24;
-                    } else {
-                        // Settle gradually back to natural drift when pointer stops or leaves
-                        node.ox *= 0.91;
-                        node.oy *= 0.91;
+                            const c = row + fx;
+                            flowVx[c] += steerX * injectMag;
+                            flowVy[c] += steerY * injectMag;
+                        }
                     }
-                } else {
-                    node.ox = 0;
-                    node.oy = 0;
+                }
+            }
+
+            // Gentle spatial diffusion + momentum damping across shared fluid grid
+            for (let fy = 0; fy < FLOW_H; fy += 1) {
+                const row = fy * FLOW_W;
+                const up = Math.max(0, fy - 1) * FLOW_W;
+                const dn = Math.min(FLOW_H - 1, fy + 1) * FLOW_W;
+                for (let fx = 0; fx < FLOW_W; fx += 1) {
+                    const c = row + fx;
+                    const lt = row + Math.max(0, fx - 1);
+                    const rt = row + Math.min(FLOW_W - 1, fx + 1);
+                    const avgVx = (flowVx[lt] + flowVx[rt] + flowVx[up + fx] + flowVx[dn + fx]) * 0.25;
+                    const avgVy = (flowVy[lt] + flowVy[rt] + flowVy[up + fx] + flowVy[dn + fx]) * 0.25;
+                    flowVxTmp[c] = (flowVx[c] * 0.84 + avgVx * 0.16) * 0.935;
+                    flowVyTmp[c] = (flowVy[c] * 0.84 + avgVy * 0.16) * 0.935;
+                }
+            }
+
+            for (let i = 0; i < FLOW_LEN; i += 1) {
+                flowVx[i] = flowVxTmp[i];
+                flowVy[i] = flowVyTmp[i];
+                // Advected fog coordinate displacement relaxes gradually back to neutral flow
+                dispX[i] = Math.max(-0.55, Math.min(0.55, dispX[i] * 0.972 + flowVx[i] * 2.2));
+                dispY[i] = Math.max(-0.55, Math.min(0.55, dispY[i] * 0.972 + flowVy[i] * 2.2));
+            }
+        }
+
+        function drawAmbientWaves(timeSec) {
+            if (!wavesCtx || !fogCtx || !fogImageData) return;
+
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+            const allowFlow = isFinePointer && viewW >= 768 && !prefersReducedMotion;
+
+            updateSharedFlowField(allowFlow);
+
+            const dataBuf = fogImageData.data;
+            const scaleX = 2.75 / fogW;
+            const scaleY = 1.95 / fogH;
+
+            // Multi-angle non-dominant phase vectors so fog gathers, drifts, dissolves & reforms organically
+            const ax1 = Math.sin(timeSec * 0.13) * 0.85 + Math.cos(timeSec * 0.07) * 0.45;
+            const ay1 = Math.cos(timeSec * 0.11 + 1.4) * 0.85 + Math.sin(timeSec * 0.06) * 0.45;
+            const ax2 = Math.cos(timeSec * 0.10 + 2.8) * 0.90;
+            const ay2 = Math.sin(timeSec * 0.14 + 0.9) * 0.90;
+            const bx1 = Math.sin(timeSec * 0.08 + 4.1) * 0.95;
+            const by1 = Math.cos(timeSec * 0.09 + 2.2) * 0.95;
+            const bx2 = Math.cos(timeSec * 0.12 + 5.3) * 0.75;
+            const by2 = Math.sin(timeSec * 0.10 + 3.7) * 0.75;
+
+            let idx = 0;
+            for (let gy = 0; gy < fogH; gy += 1) {
+                const vNorm = gy / Math.max(1, fogH - 1);
+                const nyBase = gy * scaleY;
+
+                for (let gx = 0; gx < fogW; gx += 1) {
+                    const uNorm = gx / Math.max(1, fogW - 1);
+                    // Sample fluid advection displacement so fog bends and flows smoothly with cursor
+                    const dxFlow = allowFlow ? sampleGrid(dispX, uNorm, vNorm) : 0;
+                    const dyFlow = allowFlow ? sampleGrid(dispY, uNorm, vNorm) : 0;
+
+                    const nx = gx * scaleX - dxFlow;
+                    const ny = nyBase - dyFlow;
+
+                    const wx = sampleNoise2D(nx * 0.95 + ax1, ny * 0.95 + ay1) - 0.5;
+                    const wy = sampleNoise2D(nx * 0.95 + ax2 + 5.2, ny * 0.95 + ay2 + 1.7) - 0.5;
+
+                    const f1 = sampleNoise2D(nx + wx * 1.45 + bx1, ny + wy * 1.45 + by1);
+                    const f2 = sampleNoise2D(nx * 2.05 - wx * 0.95 + bx2, ny * 2.05 + wy * 0.95 + by2);
+                    const f3 = sampleNoise2D(nx * 3.4 + wy * 0.65 - ay1, ny * 3.4 - wx * 0.65 + ax2);
+
+                    let density = (f1 * 0.58 + f2 * 0.28 + f3 * 0.14 - 0.36) / 0.62;
+                    if (density <= 0) {
+                        dataBuf[idx] = 0;
+                        dataBuf[idx + 1] = 0;
+                        dataBuf[idx + 2] = 0;
+                        dataBuf[idx + 3] = 0;
+                    } else {
+                        if (density > 1) density = 1;
+                        const smooth = density * density * (3 - 2 * density);
+
+                        if (isLight) {
+                            dataBuf[idx] = Math.round(37 - smooth * 14);
+                            dataBuf[idx + 1] = Math.round(99 + smooth * 66);
+                            dataBuf[idx + 2] = Math.round(235 + smooth * 10);
+                            dataBuf[idx + 3] = Math.round(smooth * 24);
+                        } else {
+                            dataBuf[idx] = Math.round(24 + smooth * 34);
+                            dataBuf[idx + 1] = Math.round(88 + smooth * 104);
+                            dataBuf[idx + 2] = Math.round(220 + smooth * 28);
+                            dataBuf[idx + 3] = Math.round(smooth * 64);
+                        }
+                    }
+                    idx += 4;
+                }
+            }
+
+            fogCtx.putImageData(fogImageData, 0, 0);
+            wavesCtx.clearRect(0, 0, viewW, viewH);
+            wavesCtx.save();
+            wavesCtx.imageSmoothingEnabled = true;
+            wavesCtx.imageSmoothingQuality = "high";
+            wavesCtx.drawImage(fogCanvas, 0, 0, viewW, viewH);
+
+            // Render subtle suspended particles following the exact same coordinated flow field
+            const activeParticles = viewW < 768 ? 16 : MAX_PARTICLES;
+            for (let i = 0; i < activeParticles; i += 1) {
+                const p = particles[i];
+                if (!prefersReducedMotion) {
+                    const fx = allowFlow ? sampleGrid(flowVx, p.u, p.v) : 0;
+                    const fy = allowFlow ? sampleGrid(flowVy, p.u, p.v) : 0;
+
+                    // Local organic mist curl from the same evolving noise field
+                    const nAngle = sampleNoise2D(p.u * 2.4 + ax1 * 0.5, p.v * 2.4 + ay1 * 0.5) * Math.PI * 2;
+                    const driftU = Math.cos(nAngle) * 0.00022;
+                    const driftV = Math.sin(nAngle) * 0.00022;
+
+                    p.vx = p.vx * 0.90 + (driftU + fx * 0.42) * 0.16;
+                    p.vy = p.vy * 0.90 + (driftV + fy * 0.42) * 0.16;
+
+                    p.u += p.vx;
+                    p.v += p.vy;
+                    if (p.u < -0.02) p.u += 1.04;
+                    else if (p.u > 1.02) p.u -= 1.04;
+                    if (p.v < -0.02) p.v += 1.04;
+                    else if (p.v > 1.02) p.v -= 1.04;
                 }
 
-                // Cap local offset so the background never follows/drags with the cursor
-                node.ox = Math.max(-42, Math.min(42, node.ox));
-                node.oy = Math.max(-42, Math.min(42, node.oy));
+                const px = p.u * viewW;
+                const py = p.v * viewH;
+                const pulse = 0.72 + 0.28 * Math.sin(timeSec * 0.8 + p.phase);
+                const alpha = p.baseAlpha * pulse * (isLight ? 0.46 : 1);
+                const r = p.radius;
 
-                const cx = baseX + node.ox;
-                const cy = baseY + node.oy;
-                const radius = baseRadius * node.rx;
-                const tone = palette[node.tone];
+                const rgb = isLight
+                    ? (p.cyanMix > 0.4 ? "14, 165, 233" : "37, 99, 235")
+                    : (p.cyanMix > 0.4 ? "103, 232, 249" : "56, 189, 248");
 
-                const grad = wavesCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-                grad.addColorStop(0, `rgba(${tone.rgb}, ${tone.a1})`);
-                grad.addColorStop(0.45, `rgba(${tone.rgb}, ${tone.a2})`);
-                grad.addColorStop(1, `rgba(${tone.rgb}, 0)`);
-
-                wavesCtx.fillStyle = grad;
+                // Soft feathered mist mote (subtle glow, no sharp star points)
                 wavesCtx.beginPath();
-                wavesCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+                wavesCtx.arc(px, py, r * 2.2, 0, Math.PI * 2);
+                wavesCtx.fillStyle = `rgba(${rgb}, ${(alpha * 0.22).toFixed(3)})`;
                 wavesCtx.fill();
-            });
+
+                wavesCtx.beginPath();
+                wavesCtx.arc(px, py, r, 0, Math.PI * 2);
+                wavesCtx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
+                wavesCtx.fill();
+            }
 
             wavesCtx.restore();
         }

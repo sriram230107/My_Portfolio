@@ -215,15 +215,15 @@ All text is still rendered safely using `textContent` (raw HTML tags are never p
 ### Visual Effect Toggles
 Inside `settings` in `data.js`, you can enable or disable visual effects:
 ```javascript
-enableWaves: true,       // Full-page ambient fog mist & subtle pointer-responsive flow
+enableWaves: true,       // Full-page organic ambient fog & suspended particles with fluid cursor flow
 enableCursorTrail: true, // Short fluid thread trail behind native mouse pointer
 enable3DTilt: true       // Subtle 3D tilt on desktop profile photo & project cards
 ```
 All pointer/trail effects are automatically disabled on touch devices, small screens, and when `prefers-reduced-motion: reduce` is active.
 
-### Contact Presentation & `mailto:` Behavior
-The Contact section and Hero top area read directly from `profile.email`, `socialLinks`, and `contact` in `data.js`, highlighting Instagram as the primary social contact option alongside `mailto:` and Copy Email actions.
-- Selecting a `mailto:` email link hands off to the visitor's configured email application (or webmail handler if their browser maps `mailto:` to Gmail/Outlook web).
+### Contact Presentation & Email Display
+- The Contact section and Hero social area read directly from `socialLinks` and `contact` in `data.js`, highlighting Instagram as the primary social contact option alongside GitHub, LinkedIn, and LeetCode.
+- Your email address (`profile.email`) is displayed as non-clickable plain text near the top of the Hero section (with a subtle accent hover effect).
 
 ---
 

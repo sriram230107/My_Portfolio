@@ -116,7 +116,7 @@ const portfolioData = {
     // ADD YOUR RESUME URL OR LOCAL PATH HERE (e.g. "assets/Sri_Ram_B_Resume.pdf")
     resumeUrl: "",
     resumeLabel: "View Resume",
-    // Primary email used for the contact form mailto draft and contact display
+    // Primary email displayed as non-clickable text near the top of the Hero section
     email: "rsbb7703@gmail.com",
     location: "Tamil Nadu, India",
     // Optional current availability badge in Hero (leave "" to hide)
@@ -184,6 +184,14 @@ const portfolioData = {
    */
   socialLinks: [
     {
+      platform: "Instagram",
+      url: "https://www.instagram.com/sr__sri_ram?bqrl=czRsb2Vsc2k1cW5h",
+      icon: "instagram",
+      handle: "@sr__sri_ram",
+      description: "Updates, conversations, and ways to connect.",
+      showInHero: true
+    },
+    {
       platform: "GitHub",
       url: "https://github.com/sriram230107",
       icon: "github",
@@ -205,23 +213,6 @@ const portfolioData = {
       icon: "leetcode",
       handle: "JBJXOJ0lpW",
       description: "Data structures, algorithms, and problem-solving practice",
-      showInHero: true
-    },
-    {
-      platform: "Instagram",
-      url: "https://www.instagram.com/sr__sri_ram?bqrl=czRsb2Vsc2k1cW5h",
-      icon: "instagram",
-      handle: "@sr__sri_ram",
-      description: "Primary social contact for quick messages and updates",
-      showInHero: true
-    },
-    {
-      platform: "Email",
-      // ADD YOUR EMAIL HERE if you change it (keep mailto: prefix)
-      url: "mailto:rsbb7703@gmail.com",
-      icon: "mail",
-      handle: "rsbb7703@gmail.com",
-      description: "Opens your email application for direct correspondence",
       showInHero: true
     }
     // --- OPTIONAL PLATFORMS (Fill in a URL to display automatically) ---
@@ -658,18 +649,8 @@ const portfolioData = {
     eyebrow: "Contact",
     sectionTitle: "Get In",
     sectionTitleAccent: "Touch",
-    subtitle: "Have a question, project idea, or opportunity to discuss? Reach out directly.",
-    connectHeading: "Profiles & Links",
-    connectDescription:
-      "Connect with me across my developer profiles or reach out directly.",
-    directHeading: "Let's Connect",
-    directDescription:
-      "Feel free to message me on Instagram for a quick conversation, or reach out via email.",
-    primaryInstagramLabel: "Connect on Instagram",
-    secondaryEmailLabel: "Send an Email",
-    copyEmailLabel: "Copy Email",
-    copiedEmailLabel: "Copied!",
-    emailClientNote:
-      "Selecting the email link opens your device's configured email application."
+    subtitle: "Have a question, project idea, or opportunity to discuss? Reach out via my social profiles.",
+    connectHeading: "Let's Connect",
+    connectDescription: "Connect with me through my social profiles below."
   }
 };
