@@ -1,0 +1,6 @@
+# Exclude backups and local OS/archive files from deployment
+old-portfolio/
+updated_portfolio.zip
+*.zip
+.DS_Store
+Thumbs.db

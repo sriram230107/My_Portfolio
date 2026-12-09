@@ -1,183 +1,152 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sri Ram B | Portfolio</title>
-    <!-- Google Fonts -->
+    <title>Sri Ram B | Aspiring Software Developer</title>
+    <meta name="description"
+        content="Portfolio of Sri Ram B — Aspiring Software Developer and B.E. Electrical and Electronics Engineering student passionate about full-stack and backend development.">
+    <meta name="author" content="Sri Ram B">
+
+    <!-- Open Graph Metadata -->
+    <meta property="og:title" content="Sri Ram B | Aspiring Software Developer">
+    <meta property="og:description"
+        content="Developer portfolio showcasing projects, technical skills, education, training, and coding profiles.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/profile-photo.jpeg">
+
+    <!-- Twitter / X Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Sri Ram B | Aspiring Software Developer">
+    <meta name="twitter:description"
+        content="Developer portfolio showcasing projects, technical skills, education, training, and coding profiles.">
+    <meta name="twitter:image" content="assets/profile-photo.jpeg">
+
+    <!-- Inline SVG Favicon (no external dependencies or 404s) -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23f8fafc' font-family='system-ui,sans-serif' font-weight='800' font-size='26'%3ESR%3C/text%3E%3C/svg%3E">
+
+    <!-- Single Google Fonts Import -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <nav class="navbar">
-        <div class="logo">SRI<span>RAM</span></div>
-        <ul class="nav-links">
-            <li><a href="#about">About</a></li>
-            <li><a href="#skills">Skills</a></li>
-            <li><a href="#projects">Projects</a></li>
-            <li><a href="#education">Education</a></li>
-            <li><a href="#contact">Contact</a></li>
-        </ul>
-        <div class="theme-toggle" id="theme-toggle">
-            <i class="fas fa-moon"></i>
+    <!-- Skip Link for Keyboard Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Full-page Ambient Energy Waves & Fluid Cursor Trail Canvases -->
+    <canvas id="ambient-waves-canvas" class="ambient-waves-canvas" aria-hidden="true"></canvas>
+    <canvas id="cursor-trail-canvas" class="cursor-trail-canvas" aria-hidden="true"></canvas>
+
+    <!-- Scroll Progress Indicator -->
+    <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Sticky Navigation Header -->
+    <header class="site-header" id="site-header">
+        <nav class="navbar container" aria-label="Primary Navigation">
+            <a href="#hero" class="brand-logo" id="brand-logo" aria-label="Go to top"></a>
+
+            <ul class="nav-links" id="nav-links"></ul>
+
+            <div class="nav-controls">
+                <button type="button" class="icon-btn theme-toggle" id="theme-toggle"
+                    aria-label="Switch color theme" title="Toggle Dark/Light Theme">
+                </button>
+                <button type="button" class="icon-btn mobile-menu-toggle" id="mobile-menu-toggle"
+                    aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav">
+                </button>
+            </div>
+        </nav>
+
+        <!-- Mobile Navigation Drawer -->
+        <div class="mobile-nav" id="mobile-nav" hidden>
+            <ul class="mobile-nav-links" id="mobile-nav-links"></ul>
         </div>
-    </nav>
+    </header>
 
-    <main>
-        <!-- Hero / About -->
-        <section id="about" class="hero section-hidden">
-            <div class="hero-content">
-                <div class="profile-container">
-                    <!-- using a fallback avatar if profile.jpg is missing -->
-                    <img src="111-Picsart-AiImageEnhancer.jpeg" alt="Sri Ram B" class="profile-pic"
-                        onerror="this.src='https://ui-avatars.com/api/?name=Sri+Ram&background=0984e3&color=fff&size=150&font-size=0.4'">
-                </div>
-                <h1 class="hero-title">Hi, I'm <span class="highlight">Sri Ram B</span></h1>
-                <h2 class="hero-subtitle">STUDENT | <span class="typed-text"></span><span class="cursor">&nbsp;</span>
-                </h2>
-                <p class="hero-desc">A curious learner with a budding interest in development and arts, who enjoys
-                    movies and books, and is exploring their potential step by step.</p>
-                <div class="hero-actions">
-                    <a href="#projects" class="btn btn-primary">View My Work</a>
-                    <a href="#contact" class="btn btn-secondary">Contact Me</a>
-                </div>
-            </div>
-            <div class="scroll-indicator">
-                <i class="fas fa-chevron-down"></i>
-            </div>
-        </section>
+    <main id="main-content">
+        <!-- 1. Hero Section -->
+        <section id="hero" class="hero-section" aria-labelledby="hero-name"></section>
 
-        <!-- Skills -->
-        <section id="skills" class="section-hidden">
-            <h2 class="section-title">My <span>Skills</span></h2>
-            <div class="skills-grid">
-                <div class="skill-card">
-                    <i class="fa-solid fa-c"></i>
-                    <h3>C</h3>
-                </div>
-                <div class="skill-card">
-                    <i class="fa-brands fa-java"></i>
-                    <h3>Java</h3>
-                </div>
-                <div class="skill-card">
-                    <i class="fa-brands fa-python"></i>
-                    <h3>Python</h3>
-                </div>
-                <div class="skill-card">
-                    <i class="fa-brands fa-html5"></i>
-                    <h3>HTML & CSS</h3>
-                </div>
-                <div class="skill-card">
-                    <i class="fa-solid fa-pen-nib"></i>
-                    <h3>UI/UX</h3>
-                </div>
-                <div class="skill-card">
-                    <i class="fa-solid fa-bezier-curve"></i>
-                    <h3>Canva</h3>
-                </div>
-            </div>
-        </section>
+        <!-- 2. About Me Section -->
+        <section id="about" class="portfolio-section reveal-section" aria-labelledby="about-heading"></section>
 
-        <!-- Projects -->
-        <section id="projects" class="section-hidden">
-            <h2 class="section-title">Featured <span>Projects</span></h2>
-            <div class="projects-grid">
-                <div class="project-card">
-                    <div class="project-content">
-                        <div class="project-tag">AIML (Python)</div>
-                        <h3 class="project-title">House Price Prediction</h3>
-                        <p class="project-desc">If the necessary input is given, the price for the input is predicted
-                            (still under development).</p>
-                        <a href="https://price-prediction-of-house-2tos.onrender.com/" target="_blank"
-                            class="btn btn-outline">
-                            View Project <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <!-- 3. Technical Skills Section -->
+        <section id="skills" class="portfolio-section reveal-section" aria-labelledby="skills-heading"></section>
 
-        <!-- Education -->
-        <section id="education" class="section-hidden">
-            <h2 class="section-title">My <span>Education</span></h2>
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <h3 class="timeline-title">Bannari Amman Institute of Technology, Sathyamangalam</h3>
-                        <p class="timeline-subtitle">EEE Engineering (2nd year)</p>
-                        <p class="timeline-date">Till 3rd semester</p>
-                        <p class="timeline-desc">CGPA: 7.86</p>
-                    </div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-content">
-                        <h3 class="timeline-title">Cambridge Matric Higher Secondary School, Panthampalayam</h3>
-                        <p class="timeline-subtitle">HSE</p>
-                        <p class="timeline-date">2024</p>
-                        <p class="timeline-desc">Percentage: 89.8%</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <!-- 4. Projects Section (with Filtering & Search) -->
+        <section id="projects" class="portfolio-section reveal-section" aria-labelledby="projects-heading"></section>
 
-        <!-- Contact -->
-        <section id="contact" class="section-hidden">
-            <h2 class="section-title">Get In <span>Touch</span></h2>
-            <div class="contact-container">
-                <div class="contact-info">
-                    <h3>Let's Connect</h3>
-                    <p>Feel free to reach out for collaborations or just a friendly chat!</p>
-                    <div class="contact-links">
-                        <a href="mailto:rsbb7703@gmail.com" class="contact-item">
-                            <i class="fas fa-envelope"></i> rsbb7703@gmail.com
-                        </a>
-                        <a href="https://www.linkedin.com/in/sri-ram-0a7749311/" target="_blank" class="contact-item">
-                            <i class="fab fa-linkedin"></i> LinkedIn
-                        </a>
-                        <a href="https://github.com/sriram230107" target="_blank" class="contact-item">
-                            <i class="fab fa-github"></i> GitHub
-                        </a>
-                    </div>
-                </div>
-                <form id="contactForm" class="contact-form">
-                    <div class="form-group">
-                        <input type="text" id="name" placeholder=" " required>
-                        <label for="name">Your Name</label>
-                    </div>
-                    <div class="form-group">
-                        <input type="email" id="email" placeholder=" " required>
-                        <label for="email">Your Email</label>
-                    </div>
-                    <div class="form-group">
-                        <textarea id="message" rows="5" placeholder=" " required></textarea>
-                        <label for="message">Your Message</label>
-                    </div>
-                    <button type="submit" class="btn btn-primary submit-btn">
-                        <span>Send Message</span>
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                </form>
-            </div>
-        </section>
+        <!-- 5. Training & Experience Section -->
+        <section id="training" class="portfolio-section reveal-section" aria-labelledby="training-heading"></section>
+
+        <!-- 6. Certifications Gallery Section -->
+        <section id="certifications" class="portfolio-section reveal-section" aria-labelledby="certifications-heading"></section>
+
+        <!-- 7. Competitions & Achievements Section -->
+        <section id="achievements" class="portfolio-section reveal-section" aria-labelledby="achievements-heading"></section>
+
+        <!-- 8. Education Section -->
+        <section id="education" class="portfolio-section reveal-section" aria-labelledby="education-heading"></section>
+
+        <!-- 9. Currently Learning Section -->
+        <section id="learning" class="portfolio-section reveal-section" aria-labelledby="learning-heading"></section>
+
+        <!-- 10. Dynamic Custom Sections Container (populated from data.js customSections) -->
+        <div id="custom-sections-root"></div>
+
+        <!-- 11. Contact Section -->
+        <section id="contact" class="portfolio-section reveal-section" aria-labelledby="contact-heading"></section>
     </main>
 
-    <footer>
-        <p>&copy; 2024 Sri Ram B. All rights reserved.</p>
-        <div class="social-icons">
-            <a href="https://github.com/sriram230107" target="_blank"><i class="fab fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/sri-ram-0a7749311/" target="_blank"><i class="fab fa-linkedin"></i></a>
-            <a href="mailto:rsbb7703@gmail.com"><i class="fas fa-envelope"></i></a>
-        </div>
-    </footer>
+    <!-- Footer -->
+    <footer class="site-footer" id="site-footer"></footer>
 
+    <!-- Back to Top Button -->
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden></button>
+
+    <!-- Project Details Modal -->
+    <div id="project-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="project-modal-title"
+        hidden>
+        <div class="modal-dialog project-modal-dialog" role="document">
+            <button type="button" class="modal-close" id="project-modal-close" aria-label="Close project details"></button>
+            <div id="project-modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Project Screenshot Gallery Modal -->
+    <div id="gallery-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gallery-modal-title"
+        hidden>
+        <div class="modal-dialog gallery-modal-dialog" role="document">
+            <button type="button" class="modal-close" id="gallery-modal-close" aria-label="Close screenshot gallery"></button>
+            <div id="gallery-modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Certificate / Image Lightbox Modal -->
+    <div id="image-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="image-modal-title"
+        hidden>
+        <div class="modal-dialog image-modal-dialog" role="document">
+            <button type="button" class="modal-close" id="image-modal-close" aria-label="Close preview"></button>
+            <div id="image-modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <noscript>
+        <div class="noscript-banner">
+            Please enable JavaScript to view this portfolio website.
+        </div>
+    </noscript>
+
+    <!-- Plain Scripts (no ES modules, works via file:// and static hosting) -->
+    <script src="data.js"></script>
     <script src="script.js"></script>
 </body>
 
